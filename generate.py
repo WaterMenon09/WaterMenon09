@@ -381,9 +381,17 @@ query($login: String!) {
       totalCount
       nodes { ...Repo }
     }
-    # all-time, unlike the above: keeps a PR-only repo counted after it ages out
-    pullRequests(first: 100) {
+  }
+}
+""" + REPO_FRAGMENT
+
+# all-time, unlike repositoriesContributedTo: keeps a PR-only repo counted after it ages out
+PR_QUERY = """
+query($login: String!, $cursor: String) {
+  user(login: $login) {
+    pullRequests(first: 100, after: $cursor) {
       totalCount
+      pageInfo { hasNextPage endCursor }
       nodes { repository { ...Repo } }
     }
   }
@@ -439,6 +447,19 @@ def fetch_contributions(years):
     return total, repos
 
 
+def fetch_pr_repos():
+    """The repo of every pull request ever opened, one entry per PR."""
+    repos = []
+    cursor = None
+    while True:
+        prs = gql(PR_QUERY, {"login": LOGIN, "cursor": cursor})["user"]["pullRequests"]
+        repos += [pr["repository"] for pr in prs["nodes"]]
+        if not prs["pageInfo"]["hasNextPage"]:
+            assert len(repos) == prs["totalCount"], f"got {len(repos)} of {prs['totalCount']} PRs"
+            return repos
+        cursor = prs["pageInfo"]["endCursor"]
+
+
 def fetch_repo_loc(full_name, author_id, seen):
     """Author-filtered additions/deletions on the default branch. Skips merge commits,
     whose additions are the whole merged diff (other people's code), and any commit
@@ -480,7 +501,7 @@ def fetch_stats():
     data = gql(BOOTSTRAP_QUERY, {"login": LOGIN})
     user = data["user"]
     created_at = datetime.fromisoformat(user["createdAt"].replace("Z", "+00:00"))
-    for key in ("repositories", "collaborated", "repositoriesContributedTo", "pullRequests"):
+    for key in ("repositories", "collaborated", "repositoriesContributedTo"):
         n = user[key]["totalCount"]
         assert n <= 100, f"{key} has {n} entries; paginate before trusting the first 100"
 
@@ -488,7 +509,7 @@ def fetch_stats():
         user["contributionsCollection"]["contributionYears"]
     )
     recent = user["repositoriesContributedTo"]["nodes"]
-    pr_repos = [pr["repository"] for pr in user["pullRequests"]["nodes"]]
+    pr_repos = fetch_pr_repos()
 
     # Insertion order is scan order, and a shared commit is credited to the first repo
     # that has it, so EXTRA_REPOS (upstreams) go first and setdefault keeps them there.
