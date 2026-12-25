@@ -3,7 +3,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/WaterMenon09/WaterMenon09/main/dark_mode.svg">
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/WaterMenon09/WaterMenon09/main/light_mode.svg">
-    <img alt="Menon Pranto — AI/ML Engineer. Neofetch-style profile card with water ASCII art, live GitHub stats, and contact links." src="https://raw.githubusercontent.com/WaterMenon09/WaterMenon09/main/light_mode.svg">
+    <img alt="Menon Pranto — AI RAN Engineer. Neofetch-style profile card with water ASCII art, live GitHub stats, and contact links." src="https://raw.githubusercontent.com/WaterMenon09/WaterMenon09/main/light_mode.svg">
   </picture>
 </a>
 

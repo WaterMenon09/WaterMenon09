@@ -155,7 +155,7 @@ def build_info(s):
         kv("OS", "macOS, Ubuntu, Windows"),
         kv("Uptime", s["uptime"]),
         kv("Host", "Cloudly IO"),
-        kv("Kernel", "AI/ML Engineer"),
+        kv("Kernel", "AI RAN Engineer"),
         kv("IDE", "VS Code, Claude Code"),
         kv("Location", "Dhaka, Bangladesh (UTC+6)"),
         [],
